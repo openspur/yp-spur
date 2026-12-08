@@ -28,6 +28,8 @@
 #include <ypspur/odometry_type.h>
 #include <ypspur/ypparam.h>
 
+#define ODOMETRY_LOG_LEN 100
+
 double time_estimate(int readnum);
 void cstrans_odometry(YPSpur_cs cs, OdometryPtr dst_odm);
 void cstrans_xy(YPSpur_cs src, YPSpur_cs dest, double* x, double* y, double* theta);
@@ -39,6 +41,7 @@ int odm_read(OdometryPtr odm, double* v, double* w);
 void cs_odometry(YPSpur_cs cs, OdometryPtr dst_odm);
 void init_odometry(void);
 void init_coordinate_systems(void);
+int odometry_receive(char* buf, int len, double receive_time, void* data);
 int odometry_receive_loop(void);
 
 OdometryPtr get_odometry_ptr();

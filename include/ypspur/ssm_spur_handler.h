@@ -26,6 +26,8 @@
 
 void init_ypspurSSM(int ssm_id);
 void end_ypspurSSM(void);
+// Logs are ring buffers of ODOMETRY_LOG_LEN entries. odometry_updated and readdata_num are
+// the total numbers of records, and only the latest ODOMETRY_LOG_LEN of them are kept.
 void write_ypspurSSM(
     int odometry_updated, int receive_count,
     Odometry* odm_log, int readdata_num, Short_2Char* cnt1_log, Short_2Char* cnt2_log,

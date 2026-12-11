@@ -2,8 +2,8 @@
 Changelog for YP-Spur
 ^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.23.5 (2026-12-11)
+-------------------
 * Fix stack overflow when one read holds more than 100 packets (`#253 <https://github.com/openspur/yp-spur/issues/253>`_)
 * Clear full odometry struct on initialization (`#251 <https://github.com/openspur/yp-spur/issues/251>`_)
 * Bump actions/checkout from 6 to 7 (`#252 <https://github.com/openspur/yp-spur/issues/252>`_)

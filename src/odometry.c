@@ -479,12 +479,12 @@ int odometry_receive(char* buf, int len, double receive_time, void* data)
   int readdata_len = 0;
 
   // Odometry *odm;
-  Odometry odm_log[100];
-  Short_2Char cnt1_log[100];
-  Short_2Char cnt2_log[100];
-  Short_2Char pwm1_log[100];
-  Short_2Char pwm2_log[100];
-  int ad_log[100][8];
+  Odometry odm_log[ODOMETRY_LOG_LEN];
+  Short_2Char cnt1_log[ODOMETRY_LOG_LEN];
+  Short_2Char cnt2_log[ODOMETRY_LOG_LEN];
+  Short_2Char pwm1_log[ODOMETRY_LOG_LEN];
+  Short_2Char pwm2_log[ODOMETRY_LOG_LEN];
+  int ad_log[ODOMETRY_LOG_LEN][8];
   Parameters* param;
 
   param = get_param_ptr();
@@ -552,17 +552,18 @@ int odometry_receive(char* buf, int len, double receive_time, void* data)
 
           process_addata(g_odometry.ad, &data[p], decoded_len - p);
 
-          cnt1_log[readdata_num].integer = cnt[0];
-          cnt2_log[readdata_num].integer = cnt[1];
-          pwm1_log[readdata_num].integer = pwm[0];
-          pwm2_log[readdata_num].integer = pwm[1];
-          memcpy(ad_log[readdata_num], g_odometry.ad, sizeof(int) * 8);
+          const int log_index = readdata_num % ODOMETRY_LOG_LEN;
+          cnt1_log[log_index].integer = cnt[0];
+          cnt2_log[log_index].integer = cnt[1];
+          pwm1_log[log_index].integer = pwm[0];
+          pwm2_log[log_index].integer = pwm[1];
+          memcpy(ad_log[log_index], g_odometry.ad, sizeof(int) * 8);
           readdata_num++;
 
           if (state(YP_STATE_MOTOR) && state(YP_STATE_VELOCITY) && state(YP_STATE_BODY))
           {
             odometry(&g_odometry, cnt, pwm, g_interval, time_estimate(receive_count + readdata_num));
-            odm_log[odometry_updated] = g_odometry;
+            odm_log[odometry_updated % ODOMETRY_LOG_LEN] = g_odometry;
             odometry_updated++;
             if (g_odometry_hook)
             {
@@ -637,6 +638,11 @@ int odometry_receive(char* buf, int len, double receive_time, void* data)
     }
   }
 
+  if (readdata_num > ODOMETRY_LOG_LEN)
+  {
+    yprintf(OUTPUT_LV_WARNING, "Warn: %d packets received in one read, more than %d.\n",
+            readdata_num, ODOMETRY_LOG_LEN);
+  }
   if (readdata_num > 0)
   {
     receive_count += readdata_num;

@@ -174,6 +174,26 @@ if(GTEST_FOUND)
 
   add_test(YPSpurParamTest param_load_test)
 
+  add_executable(odometry_receive_test
+    test/odometry_receive.cpp
+    src/adinput.c
+    src/communication.c
+    src/odometry.c
+    src/param.c
+    src/serial.c
+    src/utility.c
+    src/yprintf.c
+  )
+  target_link_libraries(odometry_receive_test
+    ${GTEST_LIBRARIES}
+    ${THREAD_LIBRARIES}
+    carte2d${TARGET_STATIC_POSTFIX}
+    formula-calc${TARGET_STATIC_POSTFIX}
+  )
+  set_property(TARGET odometry_receive_test PROPERTY CXX_STANDARD 11)
+
+  add_test(OdometryReceiveTest odometry_receive_test)
+
   add_executable(e2e_test
     test/e2e.cpp
   )

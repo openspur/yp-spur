@@ -103,31 +103,35 @@ void write_ypspurSSM(int odometry_updated, int receive_count,
     ssmTimeT time;
     int time_offset;
     // SSMへの出力
-    time_offset = receive_count - odometry_updated + 1;
-    for (i = 0; i < odometry_updated; i++)
+    const int odm_num = odometry_updated < ODOMETRY_LOG_LEN ? odometry_updated : ODOMETRY_LOG_LEN;
+    time_offset = receive_count - odm_num + 1;
+    for (i = 0; i < odm_num; i++)
     {
+      const Odometry* o = &odm_log[(odometry_updated - odm_num + i) % ODOMETRY_LOG_LEN];
       time = time_estimate(time_offset + i);
       // BSの出力
-      odm.x = odm_log[i].x;
-      odm.y = odm_log[i].y;
-      odm.theta = odm_log[i].theta;
-      odm.v = odm_log[i].v;
-      odm.w = odm_log[i].w;
+      odm.x = o->x;
+      odm.y = o->y;
+      odm.theta = o->theta;
+      odm.v = o->v;
+      odm.w = o->w;
       writeSSM(g_odm_bs_sid, &odm, time);
       // GLの出力
       CS_recursive_trans(get_cs_pointer(CS_GL), get_cs_pointer(CS_BS), &odm.x, &odm.y, &odm.theta);
       writeSSM(g_odm_sid, &odm, time);
     }
     // PWM,カウンタ値,AD値の出力
-    time_offset = receive_count - readdata_num + 1;
-    for (i = 0; i < readdata_num; i++)
+    const int data_num = readdata_num < ODOMETRY_LOG_LEN ? readdata_num : ODOMETRY_LOG_LEN;
+    time_offset = receive_count - data_num + 1;
+    for (i = 0; i < data_num; i++)
     {
+      const int j = (readdata_num - data_num + i) % ODOMETRY_LOG_LEN;
       time = time_estimate(time_offset + i);
-      motor.counter1 = cnt1_log[i].integer;
-      motor.counter2 = cnt2_log[i].integer;
-      motor.pwm1 = pwm1_log[i].integer;
-      motor.pwm2 = pwm2_log[i].integer;
-      memcpy(ad.ad, ad_log[i], sizeof(int) * 8);
+      motor.counter1 = cnt1_log[j].integer;
+      motor.counter2 = cnt2_log[j].integer;
+      motor.pwm1 = pwm1_log[j].integer;
+      motor.pwm2 = pwm2_log[j].integer;
+      memcpy(ad.ad, ad_log[j], sizeof(int) * 8);
       writeSSM(g_motor_sid, &motor, time);
       writeSSM(g_ad_sid, &ad, time);
     }
